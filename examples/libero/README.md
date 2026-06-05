@@ -61,6 +61,37 @@ Terminal window 2:
 uv run scripts/serve_policy.py --env LIBERO
 ```
 
+## PSNR Robustness Evaluation
+
+You can evaluate how image quality (PSNR) affects task success rate by running a PSNR sweep.
+
+```bash
+# Start policy server first (terminal 2)
+uv run scripts/serve_policy.py --env LIBERO
+
+# Run a small PSNR sweep (terminal 1)
+source examples/libero/.venv/bin/activate
+export PYTHONPATH=$PYTHONPATH:$PWD/third_party/libero
+MUJOCO_GL=glx python examples/libero/main.py \
+	--args.task-suite-name libero_spatial \
+	--args.max-tasks 2 \
+	--args.num-trials-per-task 3 \
+	--args.psnr-sweep-db 40 35 30 25 20 \
+	--args.psnr-report-dir data/libero/psnr_reports
+```
+
+Generated files:
+
+- `data/libero/psnr_reports/<task_suite>_psnr_sweep.csv`
+- `data/libero/psnr_reports/<task_suite>_psnr_sweep.md`
+- `data/libero/psnr_reports/<task_suite>_psnr_sweep.png`
+
+For a single PSNR setting without sweep, use:
+
+```bash
+MUJOCO_GL=glx python examples/libero/main.py --args.psnr-db 30
+```
+
 ## Results
 
 If you want to reproduce the following numbers, you can evaluate the checkpoint at `gs://openpi-assets/checkpoints/pi05_libero/`. This
